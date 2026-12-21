@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bullet-h5"
+version = "0.1.0"
+description = "Bullet Cluster (1E 0657-56) weak/strong lensing, X-ray gas, and stellar mass analysis & H5 visualization workflow"
+requires-python = ">=3.12"
+dependencies = [
+    "astropy==8.0.3",
+    "matplotlib==3.11.1",
+    "numpy==2.5.2",
+    "pillow>=11.0.0",
+    "scipy==1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+bullet-h5 = "bullet_h5.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bullet_h5"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

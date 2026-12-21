@@ -1,5 +1,10 @@
 .venv/
+.mpl/
 __pycache__/
+*.pyc
+.pytest_cache/
+data/
+extra/
+dm/h5data.json
+.github/modernize/
 .DS_Store
-/data/
-/figures/
