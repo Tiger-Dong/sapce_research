@@ -36,6 +36,6 @@
 
 B 采用 [Rihtaršič 等](https://arxiv.org/abs/2601.22245) 发布的最佳总 κ 和固定 X 射线气体 κ。在重投影前将 50 mas 总图按 20 × 20 像素平均，扣除气体和相同的恒星估计。B 已把气体纳入建模，气体只从总量中扣一次。B 的剩余图是本项目二次计算的结果，不是作者直接发布的暗物质图。
 
-工程环境、依赖同步（`uv sync`）、批处理运行参数（`./run_workflow.sh` / `uv run bullet-h5 run`）、自动下载与 SHA-256 校验（`src/bullet_h5/manifest.py`）及双语交互网页（`index.html` / `index_en.html`）的使用说明统一参见 [README.md](README.md)。
+工程环境、依赖同步（`uv sync`）、批处理运行参数（`./run_workflow.sh` / `uv run bullet-h5 run`）、自动下载与 SHA-256 校验（`src/bullet_h5/manifest.py`）及双语交互网页（默认英文 `index.html` / 中文 `index_zh.html`）的使用说明统一参见 [README.md](README.md)。
 
 `dm/mass.fits` 每像素 1″，单位 M☉/kpc²。A_TOTAL、A_GAS、STARS、A_DM 分别为总量、热气体、成员恒星和剩余。B_TOTAL、B_GAS、B_DM 为公开路线。DELTA 为 A_DM 减 B_DM，A_SHARED_GAS 只替换气体，A_BOOT_SD 是按弱源和强透镜系统做泊松重采样的标准差。图外 NaN 不代表零。孔径量从平滑和显示遮罩前的数据求得。`analyze` 阶段会自动调用 `src/bullet_h5/massmaps.py` 中的 `verify_dm_outputs` 检查 FITS 校验和及质量守恒。

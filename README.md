@@ -2,15 +2,17 @@
 
 Compare the hot gas seen by Chandra with the projected mass inferred from gravitational lensing in the Bullet Cluster (1E 0657−56, redshift 0.296). Toggle the layers, inspect background galaxy shapes, and test how the inferred residual mass changes when you adjust the model.
 
+[Open the interactive report](https://tiger-dong.github.io/space_research/) · [中文版](https://tiger-dong.github.io/space_research/index_zh.html)
+
 [Download the full project](https://github.com/Tiger-Dong/space_research/archive/refs/heads/main.zip) · [研究报告（中文）](DM_REPORT.md) · [Mass table](dm/apertures.csv) · [Analysis code and results](bullet_dm.zip)
 
 ![JWST near-infrared view with cyan weak-lensing contours and orange Chandra X-ray contours](results/overlay.png)
 
 ## Explore the interactive report
 
-Extract the full project ZIP and open **`index_en.html`** for English or **`index.html`** for Chinese. The interactive maps work offline without Python. Keep the extracted folders together for the report and derived data links. The 26 original inputs are linked to their publishers and can be downloaded separately by the workflow.
+Extract the full project ZIP and open **`index.html`** for English or **`index_zh.html`** for Chinese. The interactive maps work offline without Python. Keep the extracted folders together for the report and derived data links. The 26 original inputs are linked to their publishers and can be downloaded separately by the workflow.
 
-**中文**　下载并解压完整项目后，双击 `index.html`。先切换「热气体」和「剩余质量」观察两者的峰值位置，再进入「修正实验」，比较不同假设下的质量估计。
+**中文**　下载并解压完整项目后，双击 `index_zh.html`。先切换「热气体」和「剩余质量」观察两者的峰值位置，再进入「修正实验」，比较不同假设下的质量估计。
 
 ## What the calculation shows
 
@@ -69,7 +71,7 @@ To start a local HTTP server after completion so you can view and switch between
 uv run bullet-h5 run --serve
 ```
 
-After the results summary, open [中文](http://127.0.0.1:8000/index.html) or [English](http://127.0.0.1:8000/index_en.html). Keep the terminal open while browsing. Press Ctrl+C to stop the server. If port 8000 is busy, append `--port 8001`.
+After the results summary, open [English](http://127.0.0.1:8000/) or [中文](http://127.0.0.1:8000/index_zh.html). Keep the terminal open while browsing. Press Ctrl+C to stop the server. If port 8000 is busy, append `--port 8001`.
 
 ### 2. Running Individual Stages
 
@@ -128,13 +130,13 @@ Executes the weak-lensing Kaiser–Squires pipeline (`results/`) and/or the join
 
 ### `present` — Stage 3: HTML Assembly & Result Summary
 
-Generates `dm/h5data.json`, assembles the bilingual offline HTML reports (`index.html` and `index_en.html`), packages `bullet_dm.zip`, and prints a 250 kpc aperture mass budget and peak-offset summary to stdout.
+Generates `dm/h5data.json`, assembles the bilingual offline HTML reports (`index.html` and `index_zh.html`), packages `bullet_dm.zip`, and prints a 250 kpc aperture mass budget and peak-offset summary to stdout.
 
 Both pages share the same analysis data. The embedded profile chart and its download link follow the page language. Newer analysis results refresh the data bundle. Changes to the template, profile plots or translations refresh both pages.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--force` | `False` | Rebuild `dm/h5data.json`, `index.html`, `index_en.html`, and `bullet_dm.zip` even if they already exist. |
+| `--force` | `False` | Rebuild `dm/h5data.json`, `index.html`, `index_zh.html`, and `bullet_dm.zip` even if they already exist. |
 | `--serve` | `False` | Start a local HTTP server (`127.0.0.1`) serving the project root after assembly. |
 | `--port PORT` | `8000` | Port used when `--serve` is enabled. |
 
@@ -154,14 +156,14 @@ Runs `download`, `analyze`, and `present` sequentially.
 
 ---
 
-## Output HTML Files (`index.html` & `index_en.html`)
+## Output HTML Files (`index.html` & `index_zh.html`)
 
 Stage 3 produces two self-contained, interactive HTML pages from the shared template `h5.template` and localization dictionary `src/bullet_h5/i18n.py`:
 
-- **`index.html`**: Simplified Chinese interactive report (`<html lang="zh-CN">`).
-- **`index_en.html`**: English interactive report (`<html lang="en">`).
+- **`index.html`** opens the English report by default.
+- **`index_zh.html`** opens the Simplified Chinese report.
 
-Both pages include a **language switcher link** in the top navigation bar (`English` on `index.html`, `中文` on `index_en.html`) so users can toggle between Chinese and English seamlessly online (e.g., via `--serve` or static web hosting) or locally via `file://`.
+Use the upper-right **中文** or **English** link to switch languages. The home page always opens in English, regardless of browser language or previous visits. The switch works offline as well as on the live site.
 
 ### Interactive Sections Inside Each HTML Page
 

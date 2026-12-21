@@ -135,11 +135,11 @@ def assemble_html(paths: ProjectPaths) -> tuple[Path, Path]:
     template = paths.h5_template.read_text(encoding="utf-8")
     h5data = (paths.dm / "h5data.json").read_text(encoding="utf-8")
     local_inputs = all((paths.root / entry.rel_path).is_file() for entry in MANIFEST)
-    for lang, output in (("zh", paths.index_html), ("en", paths.index_en_html)):
+    for lang, output in (("en", paths.index_html), ("zh", paths.index_zh_html)):
         profile_b64 = _enc((paths.dm / HTML_STRINGS[lang]["profile_file"]).read_bytes())
         html = render_html_language(template, h5data, profile_b64, lang, local_inputs=local_inputs)
         output.write_text(html, encoding="utf-8")
-    return paths.index_html, paths.index_en_html
+    return paths.index_html, paths.index_zh_html
 
 
 def build_archive(paths: ProjectPaths) -> Path:
@@ -197,7 +197,7 @@ def summarize_results(paths: ProjectPaths) -> str:
 
     artifacts = [
         paths.index_html,
-        paths.index_en_html,
+        paths.index_zh_html,
         paths.archive_zip,
         paths.dm / "comparison.png",
         paths.dm / "profiles.png",
@@ -218,7 +218,7 @@ def serve_html(paths: ProjectPaths, port: int = 8000) -> None:
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(paths.root))
     with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
         base = f"http://127.0.0.1:{httpd.server_address[1]}"
-        print(f"Serving {paths.root} (Ctrl+C to stop)\n中文     {base}/index.html\nEnglish  {base}/index_en.html", flush=True)
+        print(f"Serving {paths.root} (Ctrl+C to stop)\nEnglish  {base}/\n中文     {base}/index_zh.html", flush=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
@@ -241,7 +241,7 @@ def run_present(paths: ProjectPaths, *, force: bool = False, serve: bool = False
         inputs = [paths.dm / name for name in ("mass.fits", "ensemble.npz", "plasma.npz", "apertures.csv", "sensitivity.csv")]
         inputs.append(paths.results / "shapes.csv")
         run_step("h5_data", [data], lambda: build_h5_data(paths), force=force or _outdated([data], inputs))
-        pages = [paths.index_html, paths.index_en_html]
+        pages = [paths.index_html, paths.index_zh_html]
         stale = _outdated(pages, [data, paths.h5_template, translations, *profiles])
         rebuilt = run_step("assemble_html", pages, lambda: assemble_html(paths), force=force or stale)
         run_step("build_archive", [paths.archive_zip], lambda: build_archive(paths), force=force or rebuilt)

@@ -60,8 +60,8 @@ class ProjectPaths:
         return self.root / "index.html"
 
     @property
-    def index_en_html(self) -> Path:
-        return self.root / "index_en.html"
+    def index_zh_html(self) -> Path:
+        return self.root / "index_zh.html"
 
     @property
     def dm_report(self) -> Path:

@@ -132,9 +132,9 @@ def test_verify_assemble_archive_and_summary(tmp_path: Path):
         json.dumps({"obs": "", "maps": {}, "ap": [], "sens": [], "files": [], "arcs": [], "shapes": []}, separators=(",", ":"))
     )
 
-    zh_path, en_path = assemble_html(paths)
-    assert zh_path == paths.index_html
-    assert en_path == paths.index_en_html
+    en_path, zh_path = assemble_html(paths)
+    assert en_path == paths.index_html == tmp_path / "index.html"
+    assert zh_path == paths.index_zh_html == tmp_path / "index_zh.html"
 
     zh_text = zh_path.read_text(encoding="utf-8")
     en_text = en_path.read_text(encoding="utf-8")
@@ -145,13 +145,16 @@ def test_verify_assemble_archive_and_summary(tmp_path: Path):
         assert "PROFILE_IMG" not in text
         assert "const localInputs=false" in text
         assert "LOCAL_INPUTS" not in text
+        assert text.index("const localInputs=") < text.index("$('inventory').textContent")
+        assert "navigator.language" not in text
+        assert 'http-equiv="refresh"' not in text.lower()
         assert not re.search(r"\{\{[a-z0-9_]+\}\}", text)
         assert '"arcs":[]' in text
 
     assert '<html lang="zh-CN">' in zh_text
-    assert 'href="index_en.html">English</a>' in zh_text
+    assert 'href="index.html">English</a>' in zh_text
     assert '<html lang="en">' in en_text
-    assert 'href="index.html">中文</a>' in en_text
+    assert 'href="index_zh.html">中文</a>' in en_text
     assert "After Galaxy Clusters Collide" in en_text
     assert "星系团相撞后" in zh_text
     for page, filename in [(zh_text, "profiles.png"), (en_text, "profiles_en.png")]:
@@ -175,13 +178,15 @@ def test_verify_assemble_archive_and_summary(tmp_path: Path):
 
     summary = summarize_results(paths)
     assert "250 kpc Aperture Mass Budget" in summary
-    assert "index_en.html (ready)" in summary
+    assert "index_zh.html (ready)" in summary
     assert "295 kpc" in summary
 
-    # Deleting index_en.html alone should trigger re-assembly on run_present(force=False)
-    en_path.unlink()
+    # Simulate upgrading from the previous Chinese homepage.
+    en_path.write_text(zh_text, encoding="utf-8")
+    zh_path.unlink()
     run_present(paths, force=False)
-    assert en_path.is_file()
+    assert en_path.read_text(encoding="utf-8") == en_text
+    assert zh_path.read_text(encoding="utf-8") == zh_text
 
     # An earlier build can have two pages but only a Chinese plot.
     (paths.dm / "profiles_en.png").unlink()
@@ -232,8 +237,8 @@ def test_run_serve_builds_both_pages_before_listening(tmp_path: Path, monkeypatc
 
     def check_pages(project, port):
         assert project == paths
-        assert '<html lang="zh-CN">' in project.index_html.read_text(encoding="utf-8")
-        assert '<html lang="en">' in project.index_en_html.read_text(encoding="utf-8")
+        assert '<html lang="zh-CN">' in project.index_zh_html.read_text(encoding="utf-8")
+        assert '<html lang="en">' in project.index_html.read_text(encoding="utf-8")
         assert project.archive_zip.is_file()
         served.append(port)
 
@@ -252,5 +257,5 @@ def test_updated_analysis_refreshes_both_pages(tmp_path: Path, monkeypatch: pyte
     os.utime(data, (1, 1))
     monkeypatch.setattr("bullet_h5.present.build_h5_data", lambda p: data.write_text('{"new":true}'))
     run_present(paths)
-    for page in (paths.index_html, paths.index_en_html):
+    for page in (paths.index_html, paths.index_zh_html):
         assert '{"new":true}' in page.read_text(encoding="utf-8")
